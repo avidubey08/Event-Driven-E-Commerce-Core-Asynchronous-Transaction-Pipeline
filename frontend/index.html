@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event-Driven E-Commerce Core & Asynchronous Transaction Pipeline</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Razorpay Checkout -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background glowing spots -->
+    <div class="glow-orb" id="orb-1"></div>
+    <div class="glow-orb" id="orb-2"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-bolt logo-icon"></i>
+                <h2>ED-Core</h2>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-target="catalog-view" id="nav-catalog">
+                    <i class="fa-solid fa-store"></i> <span>Catalog</span>
+                </button>
+                <button class="nav-btn" data-target="orders-view" id="nav-orders">
+                    <i class="fa-solid fa-receipt"></i> <span>Orders</span>
+                </button>
+                <button class="nav-btn" data-target="cart-view" id="nav-cart-btn">
+                    <i class="fa-solid fa-shopping-cart"></i> 
+                    <span>Cart</span>
+                    <span class="badge" id="cart-count">0</span>
+                </button>
+            </nav>
+            <div class="auth-section" id="sidebar-auth">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top bar -->
+            <header class="top-bar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-input" placeholder="Search catalog, products, SKUs...">
+                </div>
+                <div class="user-status-widget" id="user-profile-widget">
+                    <!-- Dynamic -->
+                </div>
+            </header>
+
+            <!-- Views Container -->
+            <div class="view-wrapper">
+                
+                <!-- CATALOG VIEW -->
+                <section id="catalog-view" class="view-pane active">
+                    <div class="pane-header">
+                        <h1>Product Catalog</h1>
+                        <div class="filter-controls">
+                            <select id="sort-select" class="custom-select">
+                                <option value="-created_at">Newest First</option>
+                                <option value="price">Price: Low to High</option>
+                                <option value="-price">Price: High to Low</option>
+                                <option value="inventory">In Stock</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="catalog-grid" id="catalog-grid">
+                        <!-- Products loaded via JS -->
+                        <div class="loading-spinner">
+                            <i class="fa-solid fa-spinner fa-spin"></i> Loading Products...
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ORDERS VIEW -->
+                <section id="orders-view" class="view-pane">
+                    <div class="pane-header">
+                        <h1>Your Orders</h1>
+                    </div>
+                    <div class="orders-list" id="orders-list">
+                        <!-- Loaded via JS -->
+                    </div>
+                </section>
+
+                <!-- CART VIEW -->
+                <section id="cart-view" class="view-pane">
+                    <div class="pane-header">
+                        <h1>Shopping Cart</h1>
+                    </div>
+                    <div class="cart-details-container">
+                        <div class="cart-items-panel" id="cart-items-list">
+                            <!-- Loaded via JS -->
+                        </div>
+                        <div class="cart-summary-card">
+                            <h3>Summary</h3>
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <span id="cart-summary-subtotal">₹0.00</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Shipping</span>
+                                <span class="free-badge">FREE</span>
+                            </div>
+                            <hr class="summary-divider">
+                            <div class="summary-row total">
+                                <span>Total</span>
+                                <span id="cart-summary-total">₹0.00</span>
+                            </div>
+                            <button class="checkout-btn" id="cart-checkout-btn">
+                                Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Auth Modal (Login / Register) -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="glass-modal">
+            <button class="close-modal-btn" id="close-auth-modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="modal-tabs">
+                <button class="tab-btn active" id="tab-login">Login</button>
+                <button class="tab-btn" id="tab-register">Register</button>
+            </div>
+            
+            <!-- Login Form -->
+            <form id="login-form" class="modal-form active">
+                <div class="input-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" required placeholder="Enter username">
+                </div>
+                <div class="input-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="modal-submit-btn">Sign In</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="modal-form">
+                <div class="input-group">
+                    <label for="reg-username">Username</label>
+                    <input type="text" id="reg-username" required placeholder="Pick a username">
+                </div>
+                <div class="input-group">
+                    <label for="reg-email">Email Address</label>
+                    <input type="email" id="reg-email" required placeholder="you@domain.com">
+                </div>
+                <div class="input-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" required placeholder="••••••••">
+                </div>
+                <div class="input-group">
+                    <label for="reg-role">Account Type</label>
+                    <select id="reg-role" class="custom-select">
+                        <option value="customer">Customer Account</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <button type="submit" class="modal-submit-btn">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
